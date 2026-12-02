@@ -2,7 +2,7 @@
 
 [English](README.md) | 简体中文
 
-QuantStrategyLab 各仓库共用的组织级文档规范、流程模板与安全基线仓库；可复用 PR 治理动作统一维护在 [Pigbibi/PrGovernance](https://github.com/Pigbibi/PrGovernance)。
+QuantStrategyLab 各仓库共用的组织级文档规范、流程模板与安全基线仓库；可复用 PR 治理动作统一维护在 [CodeGovernanceLab/PrGovernance](https://github.com/CodeGovernanceLab/PrGovernance)。
 
 ## 内容
 

@@ -1,7 +1,7 @@
 # AGENTS.md
 
 Rules for AI assistants and maintainers in `QuantStrategyLab/.github`. Reusable PR
-governance actions live in `Pigbibi/PrGovernance`, not here.
+governance actions live in `CodeGovernanceLab/PrGovernance`, not here.
 
 ## What this repository is
 
