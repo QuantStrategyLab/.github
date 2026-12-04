@@ -46,6 +46,11 @@ python3 scripts/check_style.py --phase 2
 - Judge whether a change is clean by `git diff` and `git ls-files`; `.gitignore` affects untracked files only.
 <!-- content-boundary:end -->
 
+## Agent identities
+
+- Coding agents act through the CGL Agent Builder App (push branches, open pull requests); only the CGL Agent Coordinator App merges to the default branch, which branch rules enforce. Never use a personal login or token from an agent session.
+- Roles, authority limits, and host setup: [CodeGovernanceLab/AgentOps](https://github.com/CodeGovernanceLab/AgentOps/blob/main/docs/roles.md).
+
 ## Commits and pull requests
 
 - Use English Conventional Commits (`feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `perf`, `ci`, `build`) with headers ≤ 72 characters; fill in `.github/PULL_REQUEST_TEMPLATE.md` sections (`AI assistance`, `What changed`, `How verified`, `Why`, `Risk`).
