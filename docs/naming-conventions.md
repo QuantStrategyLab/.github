@@ -61,3 +61,24 @@ role:
 - KV namespace titles use lowercase `kebab-case` (`qsl-<service>-<purpose>`),
   with Worker environment bindings written in `UPPER_SNAKE_CASE`
   (`STRATEGY_SWITCH_CONFIG`, `OAUTH_KV`).
+
+## GitHub Apps and OAuth Apps
+
+- Display names use `<Scope> - <Role or App>` with a single hyphen surrounded by
+  spaces (`QSL - Security Alert Reader`, `Pigbibi - AI Reviewer`,
+  `CGL - Agent Coordinator`, `Gdei - Gemini Reviewer`). Avoid mixed prefixes
+  such as `Pigbibi-QSL - ...` or omitting the hyphen.
+- Scope every Installed GitHub App to **Only select repositories** unless
+  organization-wide visibility is strictly required, and grant only the minimum
+  read/write permissions needed by its role.
+- Never keep duplicate OAuth or GitHub App authorizations for the same service;
+  revoke unused legacy entries once replaced.
+
+## Cloud hosts and Tailscale nodes
+
+- Hostnames and Tailscale node names use lowercase `kebab-case` in the form
+  `<role>-<provider-or-host>-<region>` (`dev-oracle-tokyo`, `dev-tencent-sg`,
+  `ci-oracle-tokyo`, `exit-home-cn`, `host-mac-mini`).
+- Cloud development hosts carry `tag:dev` in Tailscale ACLs with least-privilege
+  grants so they cannot initiate connections to personal devices or unrelated
+  infrastructure nodes.
