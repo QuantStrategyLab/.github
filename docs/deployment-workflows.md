@@ -90,7 +90,8 @@ requires readback before another operation.
 
 The digest caller may pass `source-artifact`, a same-run artifact containing
 exactly `python/scripts/account_daily_digest.py`, `python/scripts/account_daily_facts.py`,
-and `python/scripts/cloud_run_daily_digest.py` from its reviewed main commit.
+`azure_timer_digest.py`, and `python/scripts/cloud_run_daily_digest.py`
+from its reviewed main commit.
 Grant that caller `actions: read`. The shared workflow replaces only those
 existing ZIP members and retains the other package contents and entry metadata.
 It uses uncompressed ZIP entries so the protected candidate digest is stable
@@ -203,3 +204,14 @@ with production authority, extra triggers/targets and changes to the deployment
 trust boundary. YAML alone cannot enforce cloud trust. Settings/trust writes must
 remain outside implementation and merge agents' authority. Actual Secrets/IAM
 changes and destructive deletion use similarly owner-protected scoped workflows.
+
+## Cloudflare Isolation and Credential Hygiene
+
+- Keep `QuantStrategyLab` edge Workers, KV namespaces, and R2 archive buckets in a
+  dedicated Cloudflare Account isolated from personal or campus projects.
+- Scope Cloudflare API tokens strictly to the target account and required resources
+  (avoid account-wide or global keys), and enforce a 90-180 day expiration.
+- Never create non-expiring Google Cloud service account JSON keys; use Workload
+  Identity Federation (WIF) for CI/CD and short-lived impersonation for local ops.
+- Keep smoke-test Workers ephemeral: delete temporary smoke Workers and KV
+  namespaces immediately after validation.
