@@ -72,6 +72,13 @@ The JSON fixture exception requires **both** the exact
 `tests/fixtures/secret-scan/placeholder.json` path and a value matching
 `^FAKE_[A-Z0-9_]{8,}$`. It does not exempt a test directory or disable default
 rules. Telegram-shaped fixtures are built at runtime rather than committed.
+Synthetic `gs://` fixture names are allowed by marker words (`synthetic`, `fake`,
+`mock`, ...) or, under `tests/` only, by short generic names. Other names, including
+real-looking ones in tests, still fail. Findings already present in public history
+are accepted per commit through the `commits` list at the end of the config; a SHA is
+not an identifier. Add a SHA only after the owner accepts that exact finding. New
+commits are never covered.
+
 The publication and reusable scanners ignore inline `gitleaks:allow` comments
 and repository `.gitleaksignore` files; reviewed config allowlists remain active.
 
