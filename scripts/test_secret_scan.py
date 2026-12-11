@@ -137,7 +137,7 @@ class SecretScanTest(unittest.TestCase):
         self.assertTrue(any(x["rule"] == "github-pat" for x in summary["findings"]))
 
     def test_gcp_wif_project_number_rule(self):
-        real_wif = "projects/" + "123456789012" + "/locations/global/workloadIdentityPools/github-actions"
+        real_wif = "projects/" + "482915376042" + "/locations/global/workloadIdentityPools/github-actions"
         self.write("wf.yml", "workload_identity_provider: " + real_wif + "\n")
         summary = self.scan(1)
         self.assertTrue(any(x["rule"] == "gcp-wif-project-number" for x in summary["findings"]))
@@ -152,6 +152,61 @@ class SecretScanTest(unittest.TestCase):
         for clean in ("gs://example-research-bucket/path\n", "gs://<bucket>/path\n"):
             self.write("cfg.txt", clean)
             self.scan(0)
+
+    def test_gcs_synthetic_names_allowed_but_realistic_names_flagged(self):
+        # Marker words are allowed anywhere; generic fixture names only under tests/.
+        self.write("docs/cfg.txt", "gs://synthetic-runtime-bucket/x gs://bucket gs://fake.bucket-1\n")
+        self.scan(0)
+        self.write("tests/test_cfg.py", "A = '" + "gs://" + "private-bucket/x'\nB = '" + "gs://" + "runtime-reports/y'\n")
+        self.scan(0)
+        for name, text in (
+            ("docs/cfg.txt", "gs://" + "private-bucket/x\n"),
+            ("tests/test_cfg.py", "gs://" + "qsl-runtime-" + "prod-abc123-" + "data/x\n"),
+            ("tests/test_cfg.py", "gs://" + "runtime-" + "a" * 14 + "-" + "b" * 14 + "-" + "c" * 8 + "\n"),
+            ("src/app.py", "gs://" + "acme-trading-" + "state-7\n"),
+        ):
+            with self.subTest(path=name):
+                self.write(name, text)
+                summary = self.scan(1)
+                self.assertTrue(any(x["rule"] == "gcs-real-bucket" for x in summary["findings"]))
+                (self.target / name).unlink()
+
+    def test_wif_synthetic_numbers_allowed(self):
+        self.write("wf.yml", "p: projects/" + "123456789012" + "/locations/global/workloadIdentityPools/x\n")
+        self.scan(0)
+        self.write("wf.yml", "p: projects/" + "482915376042" + "/locations/global/workloadIdentityPools/x\n")
+        self.scan(1)
+
+    def test_well_known_ips_allowed(self):
+        self.write("host.md", "dns " + ".".join(["8"] * 4) + " meta " + "169.254.169.254" + "\n")
+        self.scan(0)
+
+    def test_commit_baseline_covers_only_listed_commits(self):
+        self.git("init", "--quiet", "-b", "main")
+        self.git("config", "user.name", "Synthetic Test")
+        self.git("config", "user.email", "synthetic@example.invalid")
+        self.write("old.txt", "gs://" + "acme-trading-" + "state-7\n")
+        self.git("add", ".")
+        self.git("commit", "--quiet", "-m", "test: old finding")
+        sha = subprocess.run(["git", "-C", str(self.target), "rev-parse", "HEAD"],
+                             check=True, capture_output=True, text=True).stdout.strip()
+        config = self.root / "baseline.toml"
+        shared = (ROOT / ".gitleaks.toml").read_text(encoding="utf-8")
+        config.write_text(shared + '\n[[allowlists]]\ncommits = ["' + sha + '"]\n', encoding="utf-8")
+        self.scan(0, mode="git", extra=("--config-path", str(config)))
+        self.write("new.txt", "gs://" + "acme-trading-" + "state-8\n")
+        self.git("add", ".")
+        self.git("commit", "--quiet", "-m", "test: new finding")
+        summary = self.scan(1, mode="git", extra=("--config-path", str(config)))
+        self.assertTrue([x["path"] for x in summary["findings"]] == ["new.txt"])
+
+    def test_shared_config_baseline_is_well_formed(self):
+        import re
+        text = (ROOT / ".gitleaks.toml").read_text(encoding="utf-8")
+        block = text[text.index("Reviewed pre-2026-12-12 historical commits"):]
+        shas = re.findall(r'^\s*"([^"]+)",?$', block, re.M)
+        self.assertTrue(shas and all(re.fullmatch(r"[0-9a-f]{40}", x) for x in shas))
+        self.assertTrue(len(shas) == len(set(shas)) and shas == sorted(shas))
 
     def test_public_ipv4_rule(self):
         pub_ip = ".".join(["198", "18", "42", "7"])
