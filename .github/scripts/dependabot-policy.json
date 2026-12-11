@@ -1,5 +1,9 @@
 {
   "action_files": [
-    ".github/workflows/cross-repo-links.yml"
+    ".github/workflows/cross-repo-links.yml",
+    ".github/workflows/docs-acceptance.yml",
+    ".github/workflows/docs-check.yml",
+    ".github/workflows/engineering-governance.yml",
+    ".github/workflows/secret-scan-tests.yml"
   ]
 }
