@@ -51,11 +51,10 @@ credentials:
    `actions/create-github-app-token` so the minted token receives only the
    permissions that job needs.
 2. **Cloud authentication**: Prefer OpenID Connect (OIDC) federation over
-   static service account keys. For Google Cloud, configure Workload Identity
+   static service account keys. Configure Workload Identity
    Federation (`GCP_WORKLOAD_IDENTITY_PROVIDER`) bound to the repository,
-   environment, or workflow instead of storing a static `GCP_SA_KEY`. For
-   Azure, use federated OIDC credentials as described in
-   [Reusable deployment workflows](deployment-workflows.md).
+   environment, or workflow instead of storing a static `GCP_SA_KEY`, as
+   described in [Reusable deployment workflows](deployment-workflows.md).
 3. **Existing PATs**: Retain legacy PATs only where a GitHub App cannot
    perform the required cross-organization or user-scoped action. Track their
    expiration and migrate remaining callers to GitHub Apps or OIDC when
