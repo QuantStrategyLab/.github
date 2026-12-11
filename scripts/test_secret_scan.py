@@ -155,7 +155,7 @@ class SecretScanTest(unittest.TestCase):
 
     def test_gcs_synthetic_names_allowed_but_realistic_names_flagged(self):
         # Marker words are allowed anywhere; generic fixture names only under tests/.
-        self.write("docs/cfg.txt", "gs://synthetic-runtime-bucket/x gs://bucket gs://fake.bucket-1\n")
+        self.write("docs/cfg.txt", " ".join("gs:" + "//" + n for n in ("synthetic-runtime-bucket/x", "bucket", "fake.bucket-1")) + "\n")
         self.scan(0)
         self.write("tests/test_cfg.py", "A = '" + "gs://" + "private-bucket/x'\nB = '" + "gs://" + "runtime-reports/y'\n")
         self.scan(0)
@@ -178,7 +178,7 @@ class SecretScanTest(unittest.TestCase):
         self.scan(1)
 
     def test_well_known_ips_allowed(self):
-        self.write("host.md", "dns " + ".".join(["8"] * 4) + " meta " + "169.254.169.254" + "\n")
+        self.write("host.md", "dns " + ".".join(["8"] * 4) + " meta " + ".".join(["169", "254", "169", "254"]) + "\n")
         self.scan(0)
 
     def test_commit_baseline_covers_only_listed_commits(self):
