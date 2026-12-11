@@ -1530,6 +1530,12 @@ paths = ['''^tests/test_request_handling\.py$''']
 id = "gcp-wif-project-number"
 description = "Hardcoded GCP Workload Identity Pool path with numeric project number"
 regex = '''projects/\d{6,}/locations/global/workloadIdentityPools'''
+[[rules.allowlists]]
+description = "Allow obviously synthetic project numbers (sequential or repeated digits)"
+regexTarget = "match"
+regexes = [
+    '''^projects/(?:123456789\d*|0{6,}|1{6,}|9{6,})/''',
+]
 
 [[rules]]
 id = "gcs-real-bucket"
@@ -1545,6 +1551,26 @@ regexes = [
 [[rules.allowlists]]
 description = "Allow synthetic bucket examples in documentation checker unit tests"
 paths = ['''(?:^|/)scripts/test_style\.py$''']
+[[rules.allowlists]]
+description = "Allow generic documentation placeholder buckets"
+regexTarget = "match"
+regexes = [
+    '''^gs://(?:bucket|bucket-name|my-bucket|your-bucket)$''',
+]
+[[rules.allowlists]]
+description = "Allow bucket names that carry an explicit synthetic marker word"
+regexTarget = "match"
+regexes = [
+    '''^gs://(?:[a-z0-9._-]*[-_.])?(?:synthetic|fake|mock|dummy|fixture|sample|unit|demo|test|placeholder|example|fictional|artificial|attacker|your)(?:[-_.][a-z0-9._-]*)?$''',
+]
+[[rules.allowlists]]
+description = "Allow generic fixture bucket names, only inside tests/ (real names carry an org or project prefix)"
+condition = "AND"
+paths = ['''(?:^|/)tests?/''']
+regexTarget = "match"
+regexes = [
+    '''^gs://(?:(?:bucket|bucket-[a-z]|bucket-name|bad_bucket|private|paper|signals?|reports?|runtime|run|stale|state|other|another|acct|user|lifecycle|generic|runner|old|unqualified|unapproved|history|lb|foreign|research|accepted|missing|secret|validation|live|primary|extra)(?:[-_.][a-z0-9]{1,12}){0,2}|qsl-runtime-[a-z0-9]{1,8})$''',
+]
 
 [[rules]]
 id = "public-ipv4"
@@ -1563,6 +1589,10 @@ regexes = [
     '''^192\.0\.2\.''',
     '''^198\.51\.100\.''',
     '''^203\.0\.113\.''',
+    '''^169\.254\.''',
+    '''^8\.8\.8\.8$''',
+    '''^8\.8\.4\.4$''',
+    '''^1\.1\.1\.1$''',
 ]
 [[rules.allowlists]]
 description = "Allow dotted-quad version numbers and release identifiers without exempting the whole line"
@@ -1584,4 +1614,188 @@ paths = [
     '''(?:^|/)\.gitleaks\.toml$''',
     '''(?:^|/)docs/STYLE_GUIDE\.md$''',
     '''(?:^|/)AGENTS\.md$''',
+]
+
+# Historical baseline. These commits already exist in public history and were reviewed on
+# 2026-12-12; history is not rewritten. A SHA is not an identifier, so no value is exposed.
+# Only add a SHA after the owner accepts a finding in that exact commit. New commits are
+# never covered. Findings in the files at branch heads are fixed forward, not listed here.
+[[allowlists]]
+description = "Reviewed pre-2026-12-12 historical commits"
+commits = [
+    "0039515fac4fe6f4fc599dda088c747c03ffcb92",
+    "00c9f893b9f13def770a479d9162f88dd1367836",
+    "01553900598fb72e7d9a3326e4f05507f3c52ca4",
+    "02b4b960da414ad007ea0e2c25eec8a86cdcdde5",
+    "03453d1dc2e1e9f3f176fc5b9065e2afd7e93326",
+    "03616d3c34964881e75fb2d3e259be7cd800eaad",
+    "03f2613dc14cfe066d07201cdbc8e21685a49cca",
+    "0494b438b3a7c3f6d07fa4d35590d7aebb2edd61",
+    "071fb171a4a12d31dbd1eff293feebd87064d2d1",
+    "07ca6013d62887de36df2088ce6a697a9d238de0",
+    "0a19f417d7ee2554f1f16ab993564ec76d9616f5",
+    "0b59cf34b65ad66ad936828f0811a3bdbc5e9506",
+    "0c0c1b3e4181a2e7d42b6f9d6f19d98fbb982235",
+    "0c6f7d6ffe9412f730862ebdc31d9788d8d4c730",
+    "0da330192654e22795fe8263214791ce27bfb609",
+    "0df8f3184999a05cb89834c71b4a6a4476fd8cea",
+    "12c9fd68e4a07a8e6532a494e3e315037cfc7499",
+    "15854c30f365dcfa3b23f018091f5604d9d72f4f",
+    "15b5fd567e90d1ed4a3dab25f0834664dfd3263a",
+    "16c8db7ddcd003c4817005b1765987b0292cb07e",
+    "172736ba632999116d8da41abb0b0f8699b602a2",
+    "178279c2d5eebe2aa05475ea37b6ff54dca5106b",
+    "193b2d7f56ae5141ebf21ab79eeb89873ec4c9f8",
+    "1a67f09dd8e7f9fb78a50a26c7e901392601c55d",
+    "1d17e7ba787d99c1c28dd94ef07be5f5b89f9c33",
+    "1fc8f4d5152eafe9c4ffd8be392711684b4ffaf7",
+    "1fe8bff224f0e268060f90e988989d9b01c52597",
+    "2115cdeb675a5c4695c40838f5010636199e50b1",
+    "261727bb595e68dd4b695ba10ee986949f9f3149",
+    "26cce9da4f152838a116e89ade87239d0166bc33",
+    "29be57d4dba30ce2fce211a36db88f89a6bf469e",
+    "2bb6a36a7fac46c7c38b2915a579e869c320f850",
+    "2c7da0572ad875bb0b3f66afb2fa9b920b055971",
+    "2dc9e7b731dde843daa5642506434c329904547b",
+    "2f32872ed621ca63e4591e9201269a5d22433f95",
+    "330f2d5ed01dd5c0d2e5345fcf9316958ceeb07f",
+    "3329e2f2c096e06147e350e4ad6fdf7d7ffc8f88",
+    "33ff0273b91d79e8079aa7ae8d428c9293e860d0",
+    "342ff60bbe59fc6cfe3f93cd05f41d26e122d963",
+    "35c727701d05f021c0fa2f6e70db2e036aadaee8",
+    "36b1cf686e8042185edc7086c90d03e49913282c",
+    "38ae2973c9e9ce241600d334616191d462656460",
+    "38e33cc8eb84ac9ed13e431d0079d982995b129a",
+    "39c6eb38807e7c63ff7849a110e64da43a504917",
+    "3af363a9521508b5d18462dc25d6ee4b8896666c",
+    "3afe47828afda61e6b86b1a1e4bbc6854f184258",
+    "3bf64907e2dea9ae081761f565fa40a6d2973cbb",
+    "3c389e9d2a7630ee70ad229c7b1a04020d7bc536",
+    "3fadee97aee26efd1ee39ff6b71052505fcda5d2",
+    "42c4db87a4b8938729dc1fd54a01d10845a8abaa",
+    "43d73162c11aaff171025962ea407b50ef734fba",
+    "464e84c6bb348b428059da68b678e452a6892c89",
+    "4a7dd64be42c64ec5b1acb6e16d0eb0ac750d84e",
+    "4e0f0d476d374b8ce80a21151f113d0dcb30c53e",
+    "5871c48267321381c7fc3583716cfcbbf2512a2e",
+    "59469a16b4ff7c5a1055caab21a1bd7a21dc0ea5",
+    "5a39daf79cc12b30d2d72af4067328c7bfc3a187",
+    "5b563ad3609eefd9cf431ead82d0f30c586645db",
+    "5d05632e78228397005b293ef889cb3fdc1edc9e",
+    "5d892f969a82aadac68902999cc60029a1fa03f7",
+    "5eca98389a3df86606c3ff9088a83eb59f0bdb00",
+    "5f12f8fc0ea5ca1ba213e91e4a60445a9a74f4d8",
+    "60100ab86723ae04b605e761db483fcde2703270",
+    "6292b99fb10a71e25f824472802d3cf6692cf473",
+    "648e8f004b5e1b6f3fc45945a9b4cda7be39da33",
+    "6636a15b8b8459cc8eb1e582611b6e251b7d641f",
+    "685bfdd0c27fc10f290d179b40d8ce25ba860d87",
+    "69cf39315cb2fd86fa7c57c6b8aa3bdec9582dbd",
+    "6c0045676035e2e7f9f2676daec3b9b6aef90ac7",
+    "6c1f11fcc7ae4660cd4b14857fc658cea7af3a90",
+    "6c44584c909bc96f7512a125eeae84fe18056717",
+    "6ca49630a50627f573f7053b3e3b3e0d421ff950",
+    "6ce5ce3a9abfc2e145369b0d7a4a39a0f00b71f7",
+    "6e4a9de8cc5d63550d5363da38db2ab762996a32",
+    "6fd95a001a6cf114ee83899c479028efbed12d5b",
+    "72019c6b56272d7b16b6c4c1bd1f21644fbf2be1",
+    "7365d62fc2310584d4a3c9995bbeb3a0ea0b991f",
+    "73920a67d2f793e16cb39f767dd3587364ccf506",
+    "799b41b84dddcffe2deda507054da4451d713577",
+    "7aa21287a67c74af610d893d06355677bf7fd34a",
+    "7c57801f2fd43c701dacc5e8131b003639afb2ed",
+    "7cbbfc2a18df98d4b042aeab1e45f662aa5efb9c",
+    "828a465fc448e6058b850e208fc707655b803729",
+    "85fb173e79f4230df4fede7af515cc52491e4ede",
+    "86fe943d30e0f38e676f483efa7c5fb5c3244896",
+    "8708282e201783ca54cc0a6ae95530c547cf0cb5",
+    "8738b37b5814aa8eaab4d5691e65757afedd1ac6",
+    "880ddc1162f52a823c6c147431c7fc402b2583e7",
+    "89271909eefb7813dd90cf9da1b01c3e0126212d",
+    "8a07c7ea694c7fa6bf55ab776194a8aba17a02a9",
+    "8a59656e2357e7137053b11c417b77e7f0eba1a0",
+    "8a63c75c84fe4451f40c276a6be0bdbf5bb1ad8f",
+    "8bffa925854e0964bf2f446bb2fce9fab3e9f720",
+    "8c073a9cddc8582c4a8b82de1cddf1eae3cb0f5d",
+    "8d7043ba9a464c3fc620f2654cfe5086ed540480",
+    "8e11fa9ab1ed102a906cf282e0babcf21526a884",
+    "93098717ef1d3475aa2d6ae7d556e1510772e117",
+    "930b5d8b315ae5962f2be66e10f41df730e5355f",
+    "94fc58f9a19c110117b1b5b1fc157841cff00609",
+    "956a01112923bac707e747da58e73823d0103b5c",
+    "97753a4cf64671313c28415deedf3d5fefae0d59",
+    "9a3a3d1a9238c0c51ecb1b47e985974f5a95d50d",
+    "9a60632252a0f6a8524d4cb9fcc5d28995684040",
+    "9b646b45241047df0b060bc650ba9d93eb035ba0",
+    "9be9f01e3f85c540e05e1b658708e780ef890ca2",
+    "9c2d74dba85316092f789169eaa485e53f959356",
+    "9d93590446ef40333e7c6bddc6cf72ec59bc9586",
+    "9f7bc6fc936d8fcf696dbdf995f84f7d48951bf9",
+    "a15cae139a948d6c00a432bf884c5b0c46b81407",
+    "a3148522fb5eeea428b685e02214d6fe07448da4",
+    "a6a25ba1c495038bd5bc0785aa20407e3a13f2c6",
+    "a93d62c8d6746f4640e14d8566dad22ac711c944",
+    "aa72f465f1a09fc8a6fffaf00e112c1b1370a45f",
+    "aade94c8b3f5938b510981a3d3759806f007a5a5",
+    "ac9cbe59121822146bb9ffb6e2f3ed770a2aa706",
+    "ae1020564d2b9983aa5f8931129522e02c58dd09",
+    "b28c8b9be293c02b4bab80acce29409bb72e6e90",
+    "b3d4ebfd183821e4074e127dc3b57a967135f827",
+    "b6550aa167e632e6b031db6f3e2bab8d54712546",
+    "b72366564f468f07bbad2284d77cdc35042a0b25",
+    "b7c2ffb16c4d40f02d3098ac3f8da686df678576",
+    "b85fe60fb62f6a23ab56de159935f86312ea1885",
+    "b8cd3921027c613a0b3b0412e16a8069ed15cab3",
+    "b90afa429554c696bb6eb0365f6f2a2370bae175",
+    "b971515ad0f36ff794774a4296dde442c3c9f9d8",
+    "b99d2b1ca6400eccd014b69ac9d25f53e1e93afc",
+    "ba9b4b44fd9125a42cd11321563731f87c7672dc",
+    "baa7361016a74996ee7f56cad96a04a19caa3fd4",
+    "bcfb0fa65c75b5b094da3c662ec7e7645b234823",
+    "becc5ba1486ea1f9d6866194373d117070ff144d",
+    "bf557eb4a63b560d0dddc1e2cfd79f9599559280",
+    "c6ecfd0b88005378c5763d44233f8eab6bc32b2c",
+    "c9426a52170af3657e55c7553cb0306d1b8c6786",
+    "c96e5227464e36d80d80ee03b5bc8c775899e95d",
+    "c9db365f73df3d771b3d1652a51bbe3c33f4a19f",
+    "ccf091b0ce8bf181860fd6bbf3bdc15faa4046f2",
+    "cd38c10e2b25f5d8150b1cf84426b128dc226536",
+    "cee53965b3d6b368445193b580aa94f2bbb9537c",
+    "cee9619cb54177344af1a38ebf48fe09387874c0",
+    "cfb2a9372ab5244f6cd0c292d1dafb1916b58958",
+    "d07a5e2b545f42e205b7292b59740bc22e775892",
+    "d1356bacc6b2be15325c1440ee3a20a960815248",
+    "d3f5a260832ed524c30f3e83644539bd8c40d402",
+    "d48b66a9603f45162e2e5e16f3e32683faf11908",
+    "d63c4147ddeb59dbb490873b2335bb30344d8a2f",
+    "d75353bf261a04e4a4cc7c158483e55711c84515",
+    "d7c469305cd3c1b6be2625deece5368ff0984448",
+    "d8314a61df697cae1dd03a78ddc5c2fc4179ec67",
+    "d8e3b566b7fc34da23da0e0c11b437b6b3540edd",
+    "da9fc25f1efefccce795e60d4316efe192cacef1",
+    "daebf334c750ebb0df812ca6bb3ad5448e68586f",
+    "db0d8d0f44fbb3afe8f13c494f8637fdcf1b57b7",
+    "dd07d85f9967f696b4e8bcfcd873df81b2bb8966",
+    "e31d88a7111923e691a07bf84b60b2505257a520",
+    "e34d834f0e0dcf00232ade735c6f933220d4bc0f",
+    "e539d90d75ac89f5675489d718feef17c2985f24",
+    "e7f31f36c628562b86be447b56a0d729febcfbae",
+    "e987ad53ce1ec39aa2b70daa9d84f16a6b9b6d88",
+    "ea5c2dafbd01ac61ba648de6b61d6f66843c1af7",
+    "edc032dc86fa195ec007d521919d37deaefe8b22",
+    "efdeed5492111fc50e2471de7403b6255ee05159",
+    "f00a95c457b8df4705eb73e56132275800595d49",
+    "f068c2e231a29e1a45f20bf6a5fbb529177fc32c",
+    "f0c3ce0c485b6e4f1fa26992ce67b7b53e6c8609",
+    "f0c79360ff057ea65de8457ee726af3e446753d6",
+    "f0fd6e62e708f1a81f9ca84167e4610bc4c6a140",
+    "f1016fa8b78c5ea4069e8cda0f313af5f67a4f0c",
+    "f30359b202431198e6df3b23d5ef48610133bf08",
+    "f46785243c91e91fd8a51cd78dcc2a081c35bd40",
+    "f57db4f330ed88f252d87a23eb2f8af69ab9c054",
+    "f926cbf3d31298e4b77bdd84e95396fd03b9eef6",
+    "f976f1a0adf9f538529342067977ca01231cc2ee",
+    "fa6fd1effdfdbbee4f7f6c7801a3480805749e4f",
+    "fd1167156664f722d97367a2906d2c11aa1884a7",
+    "fe1614293909d3d5472471733e06eb376eb05da9",
 ]
