@@ -5,17 +5,15 @@ workflow. The caller grants only `id-token: write`. For each target, create a Gi
 Environment that allows releases from its reviewed branch and bind the cloud
 trust to that repository, environment, caller workflow and the pinned reusable
 workflow. For Google Cloud, match the immutable repository and owner IDs and the
-manual event. For Azure, bind the immutable repository subject, environment and
-reusable workflow in the federated subject, and restrict the allowed caller
+manual event. Restrict the allowed caller
 branch in the GitHub Environment.
 
 Set the following variables in that environment. Use one environment per target.
 
 | Variable | Purpose |
 | --- | --- |
-| `DEPLOY_RESOURCE` | Full Container Apps Job resource ID, Cloud Run Job name, or Cloud Run Service name |
+| `DEPLOY_RESOURCE` | Cloud Run Job name or Cloud Run Service name |
 | `DEPLOY_PREVIOUS_IMAGE`, `DEPLOY_CANDIDATE_IMAGE` | Previous and candidate images from the same registry repository, each pinned by digest |
-| `DEPLOY_CLIENT_ID`, `DEPLOY_TENANT_ID`, `DEPLOY_SUBSCRIPTION_ID` | Azure federation identifiers |
 | `DEPLOY_WIF_PROVIDER`, `DEPLOY_SERVICE_ACCOUNT` | Google federation identifiers |
 
 To keep resource identifiers and image digests out of public run logs, store
@@ -35,7 +33,7 @@ isolated environment before enabling production releases.
 
 ## Jobs
 
-Select `azure` or `gcp` as the provider, and `deploy` or `rollback` as the
+Select `gcp` as the provider, and `deploy` or `rollback` as the
 operation. An update requires one container and the expected current digest.
 The workflow reads back the new digest and the job settings after the update.
 If the update result is uncertain, inspect the cloud job before dispatching a
@@ -63,45 +61,6 @@ Scope the release identity to the target service and its revisions with
 permission to act as its runtime identity and to read the specified image
 repository where required. If a run reports an uncertain result, inspect the
 service and candidate revision before dispatching another release.
-
-## Azure Blob packages
-
-Call `.github/workflows/deploy-azure-blob.yml` at an immutable commit from a
-manual workflow. Use a protected Environment with its own OIDC identity.
-Scope it to read and write blobs in the package container and keep the runtime
-identity separate. The workflow does not require a Storage account key.
-
-Set these masked configuration values as Environment secrets so public logs
-keep storage identifiers and package digests private. They do not authenticate
-requests. Configure `DEPLOY_CLIENT_ID`, `DEPLOY_TENANT_ID`, `DEPLOY_STORAGE_ACCOUNT`,
-`DEPLOY_CONTAINER`, `DEPLOY_BLOB`, and `DEPLOY_PREVIOUS_SHA256`.
-Pass these names and the optional candidate digest explicitly in the caller's
-`secrets` map. The protected Environment supplies the values at runtime.
-Use `verify` to check the active package. To deploy, stage the approved ZIP
-at `releases/<sha256>.zip` in the same private container, set
-`DEPLOY_CANDIDATE_SHA256`, then dispatch `deploy`.
-
-The workflow validates both digests, creates a backup at
-`rollback/<previous-sha256>.zip`, and updates the live object only if its
-original ETag still matches. It reads back the package using the returned
-ETag. Dispatch `rollback` with the same digest pair to restore the backup
-only when the expected candidate is live. A failed conditional write
-requires readback before another operation.
-
-The digest caller may pass `source-artifact`, a same-run artifact containing
-exactly `python/scripts/account_daily_digest.py`, `python/scripts/account_daily_facts.py`,
-`azure_timer_digest.py`, and `python/scripts/cloud_run_daily_digest.py`
-from its reviewed main commit.
-Grant that caller `actions: read`. The shared workflow replaces only those
-existing ZIP members and retains the other package contents and entry metadata.
-It uses uncompressed ZIP entries so the protected candidate digest is stable
-across runner platforms. Set both fixed digests before dispatching a release.
-With this artifact, `verify` rebuilds and checks the candidate without writes;
-`deploy` stages it with create-only semantics, reads it back, then uses the
-same backup and ETag checks. `rollback` uses the saved package without an overlay.
-The caller must check main CI before uploading the source artifact. Updating
-the reusable workflow pin also requires updating the existing federated trust
-to that reviewed immutable commit; it does not require broader storage access.
 
 ## Check CI before artifact publication
 

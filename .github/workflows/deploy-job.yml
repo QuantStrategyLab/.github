@@ -12,12 +12,6 @@ on:
         required: true
         type: string
     secrets:
-      DEPLOY_CLIENT_ID:
-        required: false
-      DEPLOY_TENANT_ID:
-        required: false
-      DEPLOY_SUBSCRIPTION_ID:
-        required: false
       DEPLOY_WIF_PROVIDER:
         required: false
       DEPLOY_SERVICE_ACCOUNT:
@@ -41,15 +35,6 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - name: Sign in to Azure with OIDC
-        if: inputs.provider == 'azure'
-        uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6 # v2
-        env:
-          AZURE_CORE_OUTPUT: none
-        with:
-          client-id: ${{ secrets.DEPLOY_CLIENT_ID || vars.DEPLOY_CLIENT_ID }}
-          tenant-id: ${{ secrets.DEPLOY_TENANT_ID || vars.DEPLOY_TENANT_ID }}
-          subscription-id: ${{ secrets.DEPLOY_SUBSCRIPTION_ID || vars.DEPLOY_SUBSCRIPTION_ID }}
       - name: Exchange GitHub OIDC for a Google access token
         if: inputs.provider == 'gcp' || inputs.provider == 'gcp-service'
         id: gcp
@@ -76,7 +61,6 @@ jobs:
           import json
           import os
           import re
-          import subprocess
           import time
           from urllib.error import HTTPError
           from urllib.request import Request, urlopen
@@ -100,45 +84,6 @@ jobs:
                       return result
                   time.sleep(3)
               raise TimeoutError("Update was not confirmed before timeout. Read the resource before retrying.")
-
-
-          class AzureJob:
-              readback_seconds = 285
-
-              def __init__(self, resource):
-                  pattern = r"/subscriptions/[0-9a-f-]{36}/resourceGroups/[\w.()-]+/providers/Microsoft\.App/jobs/[\w-]+"
-                  if not re.fullmatch(pattern, resource, re.IGNORECASE):
-                      raise ValueError("Expected an Azure Container Apps Job resource ID")
-                  self.url = "https://management.azure.com" + resource + "?api-version=2025-01-01"
-                  result = subprocess.run(
-                      ["az", "account", "get-access-token", "--query", "accessToken", "-o", "tsv"],
-                      capture_output=True, text=True, check=True,
-                  )
-                  self.token = result.stdout.strip()
-
-              def read(self):
-                  return request(self.url, self.token)
-
-              @staticmethod
-              def template(job):
-                  return job["properties"]["template"]
-
-              @staticmethod
-              def other_config(job):
-                  fields = ("configuration", "environmentId", "workloadProfileName")
-                  return job.get("identity"), {name: job["properties"].get(name) for name in fields}
-
-              @staticmethod
-              def ready(job):
-                  state = job["properties"]["provisioningState"]
-                  if state in {"Failed", "Canceled"}:
-                      raise RuntimeError(f"Azure job provisioning ended with {state}")
-                  return state == "Succeeded"
-
-              def update(self, before, template):
-                  if self.read() != before:
-                      raise RuntimeError("Azure job changed after preflight")
-                  request(self.url, self.token, "PATCH", {"properties": {"template": template}})
 
 
           class CloudRunJob:
@@ -327,9 +272,9 @@ jobs:
               if provider == "gcp-service":
                   release_service(resource, previous, candidate, operation)
               else:
-                  job = {"azure": AzureJob, "gcp": CloudRunJob}.get(provider)
+                  job = {"gcp": CloudRunJob}.get(provider)
                   if job is None:
-                      raise ValueError("Expected azure, gcp, or gcp-service")
+                      raise ValueError("Expected gcp or gcp-service")
                   release(job(resource), previous, candidate, operation)
 
 
