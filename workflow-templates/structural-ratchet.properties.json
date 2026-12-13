@@ -1,0 +1,5 @@
+{
+  "name": "Structural ratchet",
+  "description": "Enforce file-size, Python complexity/function-length, and test-integrity ratchets on pull requests.",
+  "iconName": "shield"
+}
