@@ -13,7 +13,7 @@ role:
 - Shared libraries, runtime configuration, AI coordination, and internal
   operations use the `Quant` prefix (`QuantPlatformKit`, `QuantRuntimeSettings`,
   `QuantAIService`, `QuantInternalOps`).
-- Broker integration repositories use `<Broker>Platform` (`BinancePlatform`,
+- Broker integration repositories use `<Broker>Platform` (`FirstradePlatform`,
   `CharlesSchwabPlatform`, `FirstradePlatform`, `InteractiveBrokersPlatform`,
   `LongBridgePlatform`).
 - Market strategy and snapshot pipeline repositories use

@@ -22,7 +22,7 @@ requirement to combine repositories or release them together.
 | Strategy domains | `UsEquityStrategies`, `HkEquityStrategies`, `CnEquityStrategies`, `CryptoStrategies` | Strategy formulas, catalogs, manifests, input requirements and compatibility metadata. |
 | Plugin producers | `QuantStrategyPlugins` | Plugin definitions, execution specifications, observations and research output. |
 | Data and artifact production | `UsEquitySnapshotPipelines`, `HkEquitySnapshotPipelines`, `CnEquitySnapshotPipelines`, `CryptoLivePoolPipelines`, `MarketSignalSources`, `ResearchSignalContextPipelines` | Source acquisition, transformations, snapshots, signal artifacts, provenance and consumer-facing validation. |
-| Platform applications | `BinancePlatform`, `CharlesSchwabPlatform`, `InteractiveBrokersPlatform`, `LongBridgePlatform`, `AlpacaPlatform`, `FirstradePlatform`, `QmtPlatform` | Platform capabilities, application composition, broker integration and platform-owned runtime state within each repository's supported mode. |
+| Platform applications | `FirstradePlatform`, `CharlesSchwabPlatform`, `InteractiveBrokersPlatform`, `LongBridgePlatform`, `AlpacaPlatform`, `FirstradePlatform`, `QmtPlatform` | Platform capabilities, application composition, broker integration and platform-owned runtime state within each repository's supported mode. |
 | Configuration and compatibility | `QuantRuntimeSettings` | Runtime configuration, compatibility bundles, repository policy and management services. |
 | AI task service | `QuantAIService` | Task and advisory result contracts, model-service integration and related clients. |
 | Connection operations | `IBKRGatewayManager`, `SchwabTokenAutoRefresher` | Gateway lifecycle and credential-renewal operations. |
