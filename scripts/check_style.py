@@ -8,7 +8,7 @@ them fails instead of relying on a reviewer remembering section 7.
 Checks come from the guide, not from invention:
 
   section 2   marketing words, filler openings, emoji in headings
-  section 4   language suffixes
+  section 4   English-only rule, language suffixes
   section 5   content that stays out of public repositories
   section 6   internal note paths
   section 7   file naming
@@ -267,8 +267,8 @@ DATED_TITLE = re.compile(r"(audit|acceptance).*20\d{2}-\d{2}-\d{2}", re.IGNORECA
 # rest once the naming cleanup is done. README structure never blocks, because
 # section 3 is a default and section 4 says so.
 PHASE_BLOCKING = {
-    1: {"paths", "links", "agents", "hygiene", "publish"},
-    2: {"paths", "links", "agents", "hygiene", "publish", "content", "naming", "language", "docs"},
+    1: {"paths", "links", "agents", "hygiene", "publish", "english_only"},
+    2: {"paths", "links", "agents", "hygiene", "publish", "english_only", "content", "naming", "language", "docs"},
 }
 
 # Rules whose purpose is to stop an identifier being published.
@@ -422,7 +422,7 @@ RE_PATCH_PROSE = re.compile(
 )
 RE_PHASE_HEADING = re.compile(r"^#{1,4}\s+.*\bP0[–-]P\d+\b", re.MULTILINE)
 RE_PHASE_SERIES = re.compile(r"\bP[0-6]\s*[–/,-]\s*P[0-6]\b")
-RE_LICENSE_HEADING = re.compile(r"^##\s+(?:License|许可证)\s*$")
+RE_LICENSE_HEADING = re.compile(r"^##\s+License\s*$")
 RE_H2_HEADING = re.compile(r"^##\s+\S+")
 MAX_AGENTS_LINES = 120
 
@@ -446,7 +446,7 @@ def check_readme(root: Path, report: Report) -> None:
                 + " (a default, not a requirement)",
             )
 
-    for name in ("README.md", "README.zh-CN.md"):
+    for name in ("README.md",):
         path = root / name
         if not path.exists():
             continue
@@ -623,25 +623,24 @@ def check_doc_hygiene(root: Path, report: Report, added: set[str]) -> None:
     for path in sorted(markdown):
         rel = path.relative_to(root).as_posix()
         category = "docs" if rel in added else "docs_advisory"
+        if path.name.endswith(".zh-CN.md"):
+            # English-only rule (section 4): a new or renamed `.zh-CN.md` blocks;
+            # an existing one is only noted, because those files are being
+            # removed repository by repository.
+            if rel in added:
+                report.add("english_only", f"{rel}: .zh-CN.md files are not allowed in new changes; write English only (section 4)")
+            else:
+                report.add("docs_advisory", f"{rel}: existing .zh-CN.md file; English-only rule, scheduled for removal (section 4)")
+            continue
         if path in docs - indexes and path.resolve() not in links:
             report.add(category, f"{rel}: add a link from a README or documentation index")
-        if not path.name.endswith(".zh-CN.md"):
-            continue
-        english = path.with_name(path.name.removesuffix(".zh-CN.md") + ".md")
-        if english not in markdown:
-            report.add(category, f"{rel}: Chinese sibling has no English source file (section 4)")
-            continue
-        counts = [sum(bool(line.strip()) for line in file.read_text(encoding="utf-8", errors="ignore").splitlines())
-                  for file in (english, path)]
-        if min(counts) >= 10 and max(counts) > 2.5 * min(counts):
-            report.add("docs_advisory", f"{rel}: verify translation coverage ({counts[0]} English / {counts[1]} Chinese lines)")
 
 
 def check_readme_disclosure(root: Path, report: Report, repository: str) -> None:
     if not repository.endswith(("Platform", "Strategies")):
         return
-    disclaimer = re.compile(r"not (?:financial|investment) advice|不构成.{0,8}(?:投资|理财)建议", re.I)
-    for name in ("README.md", "README.zh-CN.md"):
+    disclaimer = re.compile(r"not (?:financial|investment) advice", re.I)
+    for name in ("README.md",):
         path = root / name
         if path.is_file():
             text = blank_fenced_blocks(path.read_text(encoding="utf-8", errors="ignore"))

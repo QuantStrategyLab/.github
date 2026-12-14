@@ -415,14 +415,15 @@ class DocsBaselineTest(CheckerTestCase):
 
 
 class DocumentHygieneTest(CheckerTestCase):
-    def test_bilingual_documents_can_use_their_own_indexes(self):
+    def test_existing_zh_cn_documents_warn_without_blocking(self):
         self.write("docs/README.md", "[Guide](guide.md)\n")
-        self.write("docs/README.zh-CN.md", "[指南](guide.zh-CN.md)\n")
         self.write("docs/guide.md", "# Guide\n")
-        self.write("docs/guide.zh-CN.md", "# 指南\n")
-        report = self.report()
-        check_style.check_doc_hygiene(self.root, report, {"docs/guide.md", "docs/guide.zh-CN.md"})
+        self.write("docs/guide.zh-CN.md", "# Guide zh\n")
+        report = self.report(phase=2)
+        check_style.check_doc_hygiene(self.root, report, {"docs/guide.md"})
         self.assertEqual(report.blocking_findings(), [])
+        self.assertTrue(any("guide.zh-CN.md" in text and "English-only" in text
+                            for _, text in report.advisory_findings()))
 
     def test_index_supports_markdown_link_titles_and_references(self):
         self.write("docs/guide.md", "# Guide\n")
@@ -446,16 +447,19 @@ class DocumentHygieneTest(CheckerTestCase):
         self.assertEqual(len(report.blocking_findings()), 1)
         self.assertIn("docs/new.md", report.blocking_findings()[0][1])
 
-    def test_new_translation_requires_source_and_checks_existing_pair_ratio(self):
-        self.write("docs/README.md", "[New](new.zh-CN.md) · [Runbook](runbook.md) · [中文](runbook.zh-CN.md)\n")
-        self.write("docs/new.zh-CN.md", "# 新文档\n")
-        self.write("docs/runbook.md", "Line\n" * 30)
-        self.write("docs/runbook.zh-CN.md", "一行\n" * 10)
-        report = self.report()
-        check_style.check_doc_hygiene(self.root, report, {"docs/new.zh-CN.md"})
-        self.assertEqual(len(report.blocking_findings()), 1)
-        self.assertIn("no English source", report.blocking_findings()[0][1])
-        self.assertTrue(any("translation coverage" in text for _, text in report.advisory_findings()))
+    def test_new_zh_cn_document_blocks_in_both_phases(self):
+        self.write("docs/README.md", "[Runbook](runbook.md)\n")
+        self.write("docs/runbook.md", "# Runbook\n")
+        self.write("docs/runbook.zh-CN.md", "# Runbook zh\n")
+        self.write("docs/new.zh-CN.md", "# New zh\n")
+        for phase in (1, 2):
+            with self.subTest(phase=phase):
+                report = self.report(phase=phase)
+                check_style.check_doc_hygiene(self.root, report, {"docs/new.zh-CN.md"})
+                blocking = report.blocking_findings()
+                self.assertEqual(len(blocking), 1)
+                self.assertIn("docs/new.zh-CN.md", blocking[0][1])
+                self.assertIn("not allowed in new changes", blocking[0][1])
 
     def test_top_of_platform_readme_requires_disclaimer(self):
         report = self.report()
@@ -465,6 +469,12 @@ class DocumentHygieneTest(CheckerTestCase):
         report = self.report()
         check_style.check_readme_disclosure(self.root, report, "ExamplePlatform")
         self.assertEqual(report.findings, [])
+
+    def test_disclaimer_rule_is_english_only(self):
+        self.write("README.md", "# Example\n\n本软件不构成投资建议。\n")
+        report = self.report()
+        check_style.check_readme_disclosure(self.root, report, "ExamplePlatform")
+        self.assertTrue(any("disclaimer" in text for _, text in report.advisory_findings()))
 
 
 class PhaseTest(CheckerTestCase):
@@ -570,7 +580,7 @@ class ReadmeHygieneTest(CheckerTestCase):
         )
         self.write(
             "README.zh-CN.md",
-            "# 示例\n\n## 许可证\n\nMIT\n\n## 每周密钥扫描\n\nExtra\n",
+            "# Demo zh\n\n## License\n\nMIT\n\n## Weekly secret scan\n\nExtra\n",
         )
         report = self.report(phase=2)
         check_style.check_readme(self.root, report)
@@ -578,7 +588,8 @@ class ReadmeHygieneTest(CheckerTestCase):
         self.assertTrue(any("phase code heading" in m for m in blocking))
         self.assertTrue(any("In this PR" in m for m in blocking))
         self.assertTrue(any("after License" in m and "README.md" in m for m in blocking))
-        self.assertTrue(any("after License" in m and "README.zh-CN.md" in m for m in blocking))
+        # Existing README.zh-CN.md files are not checked; they are being removed.
+        self.assertFalse(any("README.zh-CN.md" in m for m in blocking))
 
     def test_clean_readme_and_fenced_examples_pass(self):
         self.write(
