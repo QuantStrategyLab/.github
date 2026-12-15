@@ -26,9 +26,9 @@ python3 scripts/check_style.py --phase 2
 
 ## Naming and documentation
 
-- English is default; `.zh-CN.md` siblings are optional and kept accurate when updated.
+- QuantStrategyLab is English-only: docs, UI, notifications, code and comments. Do not add Chinese text or zh-CN sibling files.
 - Document filenames use lowercase kebab-case (`README.md`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` keep standard casing). Store rules once in `AGENTS.md`; `CLAUDE.md` and `GEMINI.md` contain only `@AGENTS.md`.
-- Update `README.md` / `README.zh-CN.md` only when user-visible install, configuration, CLI, or public API behavior changes; never append `this PR` / `remains unchanged` notes, `P0-P6` phase headings, or sections after `## License` / `## 许可证`.
+- Update `README.md` only when user-visible install, configuration, CLI, or public API behavior changes; never append `this PR` / `remains unchanged` notes, `P0-P6` phase headings, or sections after `## License`.
 
 <!-- repository-files:begin -->
 - Public repositories (with `LICENSE`) include `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, and issue/PR templates (underscored filenames: `pull_request_template.md`); private ones require `SECURITY.md`.

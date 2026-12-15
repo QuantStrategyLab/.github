@@ -36,7 +36,7 @@ State the trading disclaimer once, near the top of a README, and leave it there.
 
 ## 3. README structure
 
-Organization metadata repositories and the organization profile README need less. A short statement of purpose, a list of contents, and how to contribute are enough. Installation, runtime configuration, and the trading disclaimer appear only when they apply. Translated READMEs still follow section 4.
+Organization metadata repositories and the organization profile README need less. A short statement of purpose, a list of contents, and how to contribute are enough. Installation, runtime configuration, and the trading disclaimer appear only when they apply.
 
 Most project READMEs read well with the following outline. Treat it as a default, not a fixed template: adapt the headings, order and length to the project and its audience, and keep only the sections that help a reader install, run or understand it. A small library and a data pipeline do not need the same headings.
 
@@ -104,45 +104,17 @@ Notes on the outline:
 - Configuration is a table. Mark each variable required or optional, give a default, and use placeholders such as `<bucket>`, `<project-id>`, `<your-subdomain>`, `$PROJECTS_ROOT`. Never a real value.
 - Architecture links out instead of repeating detail in the README.
 - Avoid dated status banners in a README. Status is a present-tense fact; dated history belongs in `CHANGELOG.md`, release notes or a retained evidence record.
-- Update `README.md` or `README.zh-CN.md` only when user-visible installation, configuration, CLI behavior, or public API contracts change. Internal refactoring, test hardening, or governance adjustments belong in tests and pull request descriptions, never as `this PR` / `remains unchanged` notes or sections placed after `## License` (`## 许可证`).
+- Update `README.md` only when user-visible installation, configuration, CLI behavior, or public API contracts change. Internal refactoring, test hardening, or governance adjustments belong in tests and pull request descriptions, never as `this PR` / `remains unchanged` notes or sections placed after `## License`.
 
 ## 4. Language
 
-Developer documentation is normally written in English, which keeps code, commands and review discussion consistent across repositories. Language follows the actual audience and the project's existing convention, not a fixed number of files.
+QuantStrategyLab is English-only: documentation, UI, notifications, code and comments.
 
-- A project may keep a Simplified Chinese README, guides or reference pages when its readers need them. Keep an existing translation accurate when you change the source it covers; do not invent a translation or a parallel file that no one maintains.
-- Repositories are not required to mirror READMEs section for section, to use a fixed set of headings, or to ship both English and Chinese versions. Preserve an existing bilingual pair where it is useful, and let either side carry project-specific sections.
-- A translation sibling is named `<name>.zh-CN.md`, or `<name>.md` for an English sibling of a Chinese file. A translation must not contain information missing from its source. Mark a translation that has fallen behind, or update it with the change, rather than leaving it silently stale.
-- Add the English source with each new Chinese translation. The checker flags substantial differences in length for a coverage review.
-- Code identifiers, file names, environment variable names, and API names stay in English, including inside Chinese text.
+- Write new documents in English only. `.zh-CN.md` files are not required, and the checker blocks them in new changes.
+- Existing `.zh-CN.md` files and Chinese text are reported as notes, not failures, until they are removed. Do not extend them.
+- The trading disclaimer is written in English ("not financial advice" or "not investment advice").
+- Code identifiers, file names, environment variable names, and API names stay in English.
 - Pull request titles and descriptions and commit messages are normally English. A repository or team that works in another language may use it consistently; do not mix languages within one PR description without a reason.
-
-Top of a README that has a translation:
-
-```markdown
-English | [简体中文](README.zh-CN.md)
-```
-
-Top of `README.zh-CN.md`:
-
-```markdown
-[English](README.md) | 简体中文
-```
-
-When a Chinese README uses translated headings, these are the usual equivalents:
-
-| English | Simplified Chinese |
-|---|---|
-| Status | 状态 |
-| What this is | 简介 |
-| What this is not | 不适用范围 |
-| Quick start | 快速开始 |
-| Configuration | 配置 |
-| Architecture | 架构 |
-| Repository layout | 仓库结构 |
-| Contributing | 参与贡献 |
-| Security | 安全 |
-| License | 许可证 |
 
 ## 5. Content that stays out of public repositories
 
@@ -220,7 +192,6 @@ docs/
   adr/                  architecture decision records
   guides/               task-oriented how-to documents
   research/             dated research and evidence records
-  <name>.zh-CN.md       optional translation sibling
 ```
 
 - Lowercase kebab-case file names: `order-routing.md`, not `OrderRouting.md` or `order_routing.md`. Conventional documentation names stay uppercase: `README`, `CONTRIBUTING`, `CHANGELOG`, `SECURITY`, `CODE_OF_CONDUCT`, `ARCHITECTURE`, `CONFIGURATION`, `GLOSSARY`, `STYLE_GUIDE`, `AGENTS`, `CLAUDE`, `GEMINI`.
@@ -368,7 +339,7 @@ User-facing text explains the current state and the next action a user can take.
 - Keep audit, gate, evidence, and approval text out of the UI.
 - Do not show internal status codes. Translate each code into a plain label, defined once.
 - Keep user-facing strings in locale files, not inline in components.
-- Provide an English string for every key. A Chinese locale file is optional and must not contain keys missing from the English one.
+- Write UI strings in English only. Do not add a Chinese locale file.
 
 ## 12. Before and after
 
@@ -462,45 +433,6 @@ python3 python/scripts/qslctl.py check-all --projects-root "$PROJECTS_ROOT"
 
 The process date, the approval note, the IAM binding count, and the absolute home path are gone. The bucket name becomes a placeholder.
 
-### Chinese header with status banner
-
-Before:
-
-```markdown
-# 账户新增风险门（库与平台接线已合；不授予 live）
-> 2026-09-08 源码核对：库与所选平台 adapter 已合并；生产数据可用性及交易周期验收另行确认。
-| 阶段 | 内容 | 接线状态 |
-|---|---|---|
-| D1 | `evaluate_capital_risk_envelope` 纯函数信封 | 已合 (#576) |
-```
-
-After (English canonical file):
-
-```markdown
-# Account new-risk gate
-
-`quant_platform_kit.risk.account_new_risk_gate` decides whether an account may
-add new risk. It returns `NEW_RISK_PROHIBITED` when the injected reconciliation
-snapshot is unhealthy, equity is missing, or the capital envelope forbids new
-risk. It complements the order-level `RiskEngine` and does not replace it.
-
-The gate reads only data the caller injects. It does not call a broker and
-does not enable live trading.
-```
-
-The zh-CN sibling, `account-new-risk-gate.zh-CN.md`, mirrors the English file section for section with the same headings translated, links to the English file at the top, and carries no information the English file lacks:
-
-```markdown
-[English](account-new-risk-gate.md) | 简体中文
-
-# 账户新增风险门
-
-`quant_platform_kit.risk.account_new_risk_gate` 判断账户是否可以新增风险。
-它只读取调用方注入的数据，不调用券商，也不开启实盘交易。
-```
-
-The date banner, the merge status, and the PR number are gone. Status is a present-tense fact.
-
 ## 13. Review checklist
 
 Apply this to any documentation PR.
@@ -515,8 +447,8 @@ Apply this to any documentation PR.
 - [ ] No real bucket, project, domain, account, or home-path identifiers; placeholders used.
 - [ ] No secret names tied to a private deployment.
 - [ ] Where relevant, configuration is presented as a table with required and default columns.
-- [ ] Existing translations are updated with the source, or marked as behind.
-- [ ] New documents follow the project's audience and language convention; developer docs default to English.
+- [ ] No new `.zh-CN.md` files and no Chinese text.
+- [ ] New documents are written in English.
 - [ ] Links resolve and point to files that exist.
 - [ ] Code comments avoid ticket, job, and round references.
 - [ ] UI strings are in locale files and describe state and next action.
