@@ -1,7 +1,5 @@
 # QuantStrategyLab .github
 
-English | [简体中文](README.zh-CN.md)
-
 Organization-wide baseline files, style guide, and reusable workflow templates for QuantStrategyLab repositories. Reusable PR governance actions live in [CodeGovernanceLab/PrGovernance](https://github.com/CodeGovernanceLab/PrGovernance).
 
 ## Contents
