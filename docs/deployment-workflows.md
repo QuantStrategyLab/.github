@@ -1,16 +1,16 @@
 # Reusable container release
 
-Call `.github/workflows/deploy-job.yml` at an immutable commit from a manual
-workflow. The caller grants only `id-token: write`. For each target, create a GitHub
-Environment that allows releases from its reviewed branch and bind the cloud
-trust to that repository, environment, caller workflow and the pinned reusable
-workflow. For Google Cloud, match the immutable repository and owner IDs and the
-manual event. Restrict the allowed caller
-branch in the GitHub Environment.
+The [deployment workflow](../.github/workflows/deploy-job.yml) in
+`QuantStrategyLab/.github` supports Cloud Run Jobs and Services. Call it at
+an immutable commit from a manual workflow. The caller grants only
+`id-token: write`.
 
-Set the following variables in that environment. Use one environment per target.
+Create one GitHub Environment per target. Allow releases only from the
+reviewed caller branch. Bind cloud trust to the repository, environment,
+caller workflow and pinned reusable workflow. For Google Cloud, match the
+immutable repository and owner IDs and the manual event.
 
-| Variable | Purpose |
+| Environment setting | Purpose |
 | --- | --- |
 | `DEPLOY_RESOURCE` | Cloud Run Job name or Cloud Run Service name |
 | `DEPLOY_PREVIOUS_IMAGE`, `DEPLOY_CANDIDATE_IMAGE` | Previous and candidate images from the same registry repository, each pinned by digest |
@@ -33,7 +33,7 @@ isolated environment before enabling production releases.
 
 ## Jobs
 
-Select `gcp` as the provider, and `deploy` or `rollback` as the
+Select `gcp` as the provider and `verify`, `deploy` or `rollback` as the
 operation. An update requires one container and the expected current digest.
 The workflow reads back the new digest and the job settings after the update.
 If the update result is uncertain, inspect the cloud job before dispatching a
@@ -75,8 +75,9 @@ validation, storage credentials and write plan.
 
 ## Cloudflare Workers
 
-Call `.github/workflows/deploy-cloudflare-worker.yml` at an immutable commit from a
-manual workflow (`workflow_dispatch` on `refs/heads/main`). Use a protected GitHub
+Call the [Worker workflow](../.github/workflows/deploy-cloudflare-worker.yml)
+in `QuantStrategyLab/.github` at an immutable commit from a manual workflow
+(`workflow_dispatch` on `refs/heads/main`). Use a protected GitHub
 Environment whose scoped Cloudflare API token only permits Worker Scripts and
 Deployments on the target account (`<account-id>`).
 

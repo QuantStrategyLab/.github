@@ -9,9 +9,9 @@ Advisory projects produce research. They never touch money.
 
 ## Advisory projects
 
-`QuantAdvisorResearch` and the repositories that feed it publish
-non-personalized research: ideas, event notes, risk notes, and watch lists.
-They must keep these properties:
+`QuantAdvisorResearch` publishes ideas, event notes, risk notes and watch
+lists for a general audience. The same rules apply to advisory work in
+every [repository](architecture.md#repository-responsibilities).
 
 | Property | Requirement |
 |---|---|

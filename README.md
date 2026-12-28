@@ -10,7 +10,7 @@ Organization-wide baseline files, style guide, and reusable workflow templates f
 | `docs/advisory-research-boundary.md` | Boundary between advisory research and trading projects. |
 | [Architecture](docs/architecture.md) | Repository responsibilities, dependency directions and compatibility tooling. |
 | [Architecture conventions](docs/architecture-conventions.md) | Guidance for configuration, interfaces, tests and documentation ownership. |
-| [Incremental architecture proposal](docs/adr/0001-incremental-architecture-boundaries.md) | Approach to compatible refactoring and rollback. |
+| [Incremental architecture decision](docs/adr/0001-incremental-architecture-boundaries.md) | Approach to compatible refactoring and rollback. |
 | [Secret scanning](docs/secret-scanning.md) | Publication guard, PR check and weekly all-branch scan templates. |
 | [Reusable container release](docs/deployment-workflows.md) | OIDC image releases and zero-traffic staging templates. |
 | `profile/README.md` | Text shown on the organization's GitHub profile page. |

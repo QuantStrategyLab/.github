@@ -1,40 +1,35 @@
 # QuantStrategyLab architecture
 
-This page maps repository responsibilities and the dependency boundaries used
-when changing them. Source ownership, artifact consumption, optional services,
-and deployed capability are separate concerns. A repository's presence in this
-map does not establish its production status.
+QuantStrategyLab is testing a rule-based portfolio with a monthly core.
+Two add-ons are in preparation. The intraday strategy closes its positions
+each day. The trend strategy uses DBMF.
 
-The [incremental architecture proposal](adr/0001-incremental-architecture-boundaries.md)
-describes how to improve these boundaries while preserving existing behavior.
-The [architecture conventions](architecture-conventions.md) give implementation
-and verification guidance. Repository contracts remain authoritative for their
-interfaces and data formats.
+The [architecture decision](adr/0001-incremental-architecture-boundaries.md)
+and [architecture conventions](architecture-conventions.md) explain how to
+change these components while preserving behavior. Each repository defines
+its own interfaces and data formats.
 
 ## Repository responsibilities
 
-The following map covers 29 repositories. Groups describe responsibility, not a
-requirement to combine repositories or release them together.
+The table lists 15 current repositories. Each broker platform documents
+which modes it supports. An adapter that works offline or in shadow mode
+does not establish live trading support.
 
 | Responsibility | Repositories | Owned behavior |
 | --- | --- | --- |
-| Shared contracts and reusable infrastructure | `QuantPlatformKit` | Domain contracts, ports, common runtime helpers, reusable broker and cloud adapters. |
-| Strategy domains | `UsEquityStrategies`, `HkEquityStrategies`, `CnEquityStrategies`, `CryptoStrategies` | Strategy formulas, catalogs, manifests, input requirements and compatibility metadata. |
-| Plugin producers | `QuantStrategyPlugins` | Plugin definitions, execution specifications, observations and research output. |
-| Data and artifact production | `UsEquitySnapshotPipelines`, `HkEquitySnapshotPipelines`, `CnEquitySnapshotPipelines`, `CryptoLivePoolPipelines`, `MarketSignalSources`, `ResearchSignalContextPipelines` | Source acquisition, transformations, snapshots, signal artifacts, provenance and consumer-facing validation. |
-| Platform applications | `FirstradePlatform`, `CharlesSchwabPlatform`, `InteractiveBrokersPlatform`, `LongBridgePlatform`, `AlpacaPlatform`, `FirstradePlatform`, `QmtPlatform` | Platform capabilities, application composition, broker integration and platform-owned runtime state within each repository's supported mode. |
-| Configuration and compatibility | `QuantRuntimeSettings` | Runtime configuration, compatibility bundles, repository policy and management services. |
-| AI task service | `QuantAIService` | Task and advisory result contracts, model-service integration and related clients. |
-| Connection operations | `IBKRGatewayManager`, `SchwabTokenAutoRefresher` | Gateway lifecycle and credential-renewal operations. |
-| Advisory research | `QuantAdvisorResearch`, `PoliticalEventTrackingResearch` | Research reports and event context under the advisory boundary. |
-| Internal operations (private) | `QuantInternalOps` | Private deployment wrappers, GCP free-tier guards, operational runbooks and internal progress tracking. |
-| Organization conventions and site | `.github`, `quantstrategylab.github.io`, `MonitorDeployPilot` | Shared documentation, contribution templates, secret scans, organization landing site and isolated deployment workflow pilot. |
+| Shared infrastructure | `QuantPlatformKit` (QPK) | Domain contracts, ports, runtime helpers and reusable broker and cloud adapters. |
+| Strategies | `UsEquityStrategies` | Strategy rules, catalogs, input requirements and compatibility metadata. |
+| Market data | `UsEquitySnapshotPipelines` | Data collection, snapshots, provenance and validation. |
+| Broker platforms | `InteractiveBrokersPlatform`, `LongBridgePlatform`, `CharlesSchwabPlatform`, `FirstradePlatform` | Broker integration, application setup and runtime state. |
+| Configuration | `QuantRuntimeSettings` (QRS) | Runtime settings, compatibility bundles and repository policy. |
+| Broker connections | `IBKRGatewayManager`, `SchwabTokenAutoRefresher` | Gateway operation and credential renewal. |
+| Advisory research | `QuantAdvisorResearch` | Research reports and watch lists. |
+| Shadow research | `ShadowResearch` | Strategy evaluation without placing orders. |
+| Internal operations | `QuantInternalOps` (private) | Deployment wrappers, operational safeguards and runbooks. |
+| Organization and site | `.github`, `quantstrategylab.github.io` | Shared documentation, templates, reusable workflows and the public site. |
 
-Supported modes and broker capabilities belong to the relevant platform
-repository. A shadow implementation or an offline adapter does not establish
-live execution support. Connection utilities do not own strategy selection or
-order decisions. Advisory output follows the
-[advisory and research boundary](advisory-research-boundary.md).
+`HkEquityStrategies` and `HkEquitySnapshotPipelines` are being retired.
+`LongBridgePlatform` continues to provide a broker adapter.
 
 ## Three kinds of relationship
 
@@ -56,15 +51,13 @@ flowchart TD
     Strategy --> Contract
     Adapter --> Contract
     Pipeline["Data pipelines"] --> Strategy
-    Pipeline --> Plugin["Plugin producers"]
     Pipeline --> Contract
 ```
 
-Each consumer declares the subset it needs. For example, platform manifests
-select their strategy domains, and the US equity pipeline consumes strategy and
-plugin packages. Optional dependencies are listed separately below. The exact
-installed revisions come from consumer manifests and locks; they are not copied
-into this overview.
+Each consumer declares the packages it needs. For example,
+`InteractiveBrokersPlatform` and `LongBridgePlatform` both declare
+`UsEquityStrategies`. Check the consumer's manifest and lock file for
+optional dependencies and resolved versions.
 
 The shared contract boundary is narrower than the entire QPK package. Contracts
 and ports describe values and interactions without owning a broker session.
@@ -104,21 +97,14 @@ execution state and recorded fills have separate sources of truth. A settings
 value, successful import or completed compatibility check does not replace those
 observations.
 
-### Optional AI and research integration
+### Research and execution
 
-Optional integrations are declared capabilities, not part of every evaluation
-path. Preserve the distinction in package metadata, imports and tests.
-
-| Consumer | Optional dependency | Purpose |
-| --- | --- | --- |
-| `UsEquityStrategies` research extra | `QuantStrategyPlugins` | Research composition and comparisons. |
-| `QuantStrategyPlugins` AI extras | Clients provided by `QuantAIService` | Advisory and native audit integration. |
-| `UsEquitySnapshotPipelines` AI extra | Client provided by `QuantAIService` | Optional AI-assisted processing. |
-
-Optional integration results retain their existing output contracts and
-authority limits. Shared value types and ordinary import paths should not
-initialize model clients. Research reports are consumed under the
-[advisory boundary](advisory-research-boundary.md); they are not broker commands.
+Keep optional research dependencies separate in manifests, imports and tests.
+Importing shared types must not start external clients. Under the
+[advisory boundary](advisory-research-boundary.md), consoles may display
+advisory reports as research, but trading platforms must never read them.
+Connection utilities maintain broker access. They never select strategies
+or decide which orders to place.
 
 ## Application composition and extension points
 
