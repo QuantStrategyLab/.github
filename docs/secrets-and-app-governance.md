@@ -12,7 +12,8 @@ encrypted at rest) and non-sensitive configuration in **Variables**.
 | Kind | Storage | Naming pattern | Examples |
 | --- | --- | --- | --- |
 | Credentials and keys | Secrets | `*_TOKEN`, `*_API_KEY`, `*_PRIVATE_KEY`, `*_SECRET` | `QSL_GITHUB_APP_PRIVATE_KEY`, `BROKER_API_KEY` |
-| Non-sensitive config | Variables | `UPPER_SNAKE_CASE` without credential suffixes | URLs, project or target IDs, feature flags, `QSL_GITHUB_APP_ID` |
+| Private deployment settings | Protected Environment secrets | Names required by the [deployment workflows](deployment-workflows.md) | `DEPLOY_RESOURCE`, `DEPLOY_WIF_PROVIDER`, `CF_ACCOUNT_ID` |
+| Non-sensitive config | Variables | `UPPER_SNAKE_CASE` without credential suffixes | Public URLs, feature flags, `QSL_GITHUB_APP_ID` |
 
 Rules for organization and repository configuration:
 
@@ -41,21 +42,18 @@ credentials:
      (`QSL_DRIFT_APP_ID` in Variables and `QSL_DRIFT_APP_PRIVATE_KEY` in
      Secrets).
 
-   GitHub App installation tokens expire automatically after one hour and do
-   not depend on a user account's expiring personal access token (PAT) such as
-   `SNAPSHOT_REPOSITORY_TOKEN`. The legacy `QSL_REPO_SYNC_TOKEN` PAT has been
-   retired and removed from organization secrets. By default, the minted token
-   inherits all permissions granted to the App installation; the workflow
-   `permissions:` block restricts only `GITHUB_TOKEN`. Always pass explicit
+   GitHub App installation tokens expire after one hour. By default, the
+   token inherits all permissions granted to the App installation. The
+   workflow `permissions:` block restricts only `GITHUB_TOKEN`. Always pass explicit
    `permission-*` inputs (and `repositories` when narrowing target scope) to
    `actions/create-github-app-token` so the minted token receives only the
    permissions that job needs.
 2. **Cloud authentication**: Prefer OpenID Connect (OIDC) federation over
    static service account keys. Configure Workload Identity
-   Federation (`GCP_WORKLOAD_IDENTITY_PROVIDER`) bound to the repository,
-   environment, or workflow instead of storing a static `GCP_SA_KEY`, as
-   described in [Reusable deployment workflows](deployment-workflows.md).
-3. **Existing PATs**: Retain legacy PATs only where a GitHub App cannot
+   Federation for the repository, environment and trusted workflow. The
+   [Cloud Run workflow](deployment-workflows.md) uses `DEPLOY_WIF_PROVIDER`
+   and `DEPLOY_SERVICE_ACCOUNT`. Never store a static service account key.
+3. **Personal access tokens (PATs)**: Retain legacy PATs only where a GitHub App cannot
    perform the required cross-organization or user-scoped action. Track their
    expiration and migrate remaining callers to GitHub Apps or OIDC when
    supported.

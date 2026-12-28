@@ -5,9 +5,9 @@ Status: accepted
 ## Context
 
 QuantStrategyLab consists of independently versioned strategy libraries,
-platform applications, artifact producers, shared infrastructure and supporting
-services. Shared contracts, platform composition modules, plugin specifications
-and compatibility tooling already exist.
+broker platforms, data pipelines, shared infrastructure and research projects.
+QuantPlatformKit (QPK) defines shared contracts. QuantRuntimeSettings (QRS)
+provides compatibility tooling.
 
 Maintenance becomes harder when request handling, configuration parsing,
 strategy selection, persistence and presentation change in the same module.
@@ -47,8 +47,8 @@ reversible changes. Preserve trading, risk, accounting and execution behavior.
    governance. Record the tested consumer revisions and actual import sources.
 
 The [architecture conventions](../architecture-conventions.md) describe the
-implementation details. This proposal adds no automation, deployment behavior or
-new organization-wide CI gate.
+implementation details. This decision leaves automation, deployment behavior
+and organization-wide CI requirements in place.
 
 ## Scope of each change
 

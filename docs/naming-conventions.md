@@ -7,21 +7,19 @@ uniformly without per-target special cases.
 
 ## GitHub repositories
 
-Repository names use `PascalCase` without underscores or hyphens, grouped by
-role:
+Use `PascalCase` without underscores or hyphens. See the
+[repository map](architecture.md#repository-responsibilities) for ownership.
 
-- Shared libraries, runtime configuration, AI coordination, and internal
-  operations use the `Quant` prefix (`QuantPlatformKit`, `QuantRuntimeSettings`,
-  `QuantAIService`, `QuantInternalOps`).
-- Broker integration repositories use `<Broker>Platform` (`FirstradePlatform`,
-  `CharlesSchwabPlatform`, `FirstradePlatform`, `InteractiveBrokersPlatform`,
-  `LongBridgePlatform`).
-- Market strategy and snapshot pipeline repositories use
-  `<Market>Strategies` and `<Market>SnapshotPipelines` (`UsEquityStrategies`,
-  `HkEquityStrategies`, `CnEquityStrategies`).
-- Dedicated infrastructure and static site exceptions keep their established
-  names (`IBKRGatewayManager`, `SchwabTokenAutoRefresher`,
-  `.github`, `quantstrategylab.github.io`).
+- Shared libraries, settings and internal operations use the `Quant` prefix,
+  as in `QuantPlatformKit`, `QuantRuntimeSettings` and `QuantInternalOps`.
+- Broker integrations use `<Broker>Platform`, as in `InteractiveBrokersPlatform`.
+- Market packages pair `<Market>Strategies` with `<Market>SnapshotPipelines`,
+  as in `UsEquityStrategies` and `UsEquitySnapshotPipelines`.
+- Research repositories use the `Research` suffix, as in `QuantAdvisorResearch`
+  and `ShadowResearch`.
+- Connection utilities keep their established names, `IBKRGatewayManager` and
+  `SchwabTokenAutoRefresher`. GitHub uses `.github` for organization defaults
+  and `quantstrategylab.github.io` for the site.
 
 ## Google Cloud projects
 
@@ -30,7 +28,7 @@ role:
 - Every active quant project carries the canonical resource labels:
   - `owner`: `qsl`
   - `system`: `qsl`
-  - `platform`: `binance`, `schwab`, `firstrade`, `ibkr`, `longbridge`, or `qsl`
+  - `platform`: `schwab`, `firstrade`, `ibkr`, `longbridge`, or `qsl`
   - `env`: `prod`, `paper`, or `shared`
 
 ## Google Cloud Secret Manager
@@ -65,9 +63,7 @@ role:
 ## GitHub Apps and OAuth Apps
 
 - Display names use `<Scope> - <Role or App>` with a single hyphen surrounded by
-  spaces (`QSL - Security Alert Reader`, `Pigbibi - AI Reviewer`,
-  `CGL - Agent Coordinator`, `Gdei - Gemini Reviewer`). Avoid mixed prefixes
-  such as `Pigbibi-QSL - ...` or omitting the hyphen.
+  spaces, as in `Example - Alert Reader`. Use a single scope.
 - Scope every Installed GitHub App to **Only select repositories** unless
   organization-wide visibility is strictly required, and grant only the minimum
   read/write permissions needed by its role.
@@ -77,8 +73,7 @@ role:
 ## Cloud hosts and Tailscale nodes
 
 - Hostnames and Tailscale node names use lowercase `kebab-case` in the form
-  `<role>-<provider-or-host>-<region>` (`dev-oracle-tokyo`, `dev-tencent-sg`,
-  `ci-oracle-tokyo`, `exit-home-cn`, `host-mac-mini`).
+  `<role>-<provider-or-host>-<region>`.
 - Cloud development hosts carry `tag:dev` in Tailscale ACLs with least-privilege
   grants so they cannot initiate connections to personal devices or unrelated
   infrastructure nodes.

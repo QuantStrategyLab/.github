@@ -1,10 +1,9 @@
 # Architecture conventions
 
-These conventions support the proposed
-[incremental architecture boundaries](adr/0001-incremental-architecture-boundaries.md).
-They guide implementation and review alongside each repository's engineering
-rules. They do not change existing automation, required checks or operating
-policy. See the [architecture overview](architecture.md) for repository ownership.
+These conventions apply the [accepted architecture decision](adr/0001-incremental-architecture-boundaries.md).
+Use the [repository map](architecture.md#repository-responsibilities) to find
+the owner of a contract. Follow that repository's engineering rules, required
+checks and operating policy.
 
 ## Module ownership
 
@@ -18,9 +17,9 @@ outputs, exceptions, encoding, ordering and side effects before consolidating
 similar code. Keep broker-specific behavior in an adapter even when it resembles
 another broker's implementation.
 
-QPK contains both shared contracts and edge implementations. Import the narrow
+QuantPlatformKit (QPK) contains shared contracts and adapters. Import the narrow
 module needed by the caller. Core contracts should not initialize broker SDKs,
-storage clients, notification publishers or model services. Platform composition
+storage clients, notification publishers or other external clients. Platform composition
 owns their construction and lifecycle.
 
 ## Configuration and constants
@@ -139,8 +138,9 @@ required gate; test volume alone does not establish correctness.
 
 ## Dependency versions and retained copies
 
-Use consumer manifests and locks as the installation record. Use QRS bundles and
-repository policy for compatibility expectations. Regenerate the dependency
+Consumer manifests and locks record installation requirements.
+QuantRuntimeSettings (QRS) bundles and repository policy define compatibility
+expectations. Regenerate the dependency
 matrix from those sources instead of editing its derived entries manually. See
 the [QRS governance guide](https://github.com/QuantStrategyLab/QuantRuntimeSettings/blob/main/docs/qsl-org-architecture.md)
 for existing commands and release boundaries.
@@ -171,5 +171,5 @@ When replacing documentation, update links and identify the replacement. Retain
 required research baselines, contracts and historical decisions. Temporary
 progress notes and raw operational evidence belong outside public documentation.
 
-Follow the [documentation style guide](STYLE_GUIDE.md). Keep existing translations
-consistent with the changed content, and use synthetic resource names in examples.
+Follow the [documentation style guide](STYLE_GUIDE.md). Write in English and
+use synthetic resource names in examples.
