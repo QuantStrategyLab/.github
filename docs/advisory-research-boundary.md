@@ -29,13 +29,11 @@ scope and must not be merged.
 An advisory idea can reach live trading by one path only:
 
 1. A person reviews the idea and decides it is worth testing.
-2. The idea becomes a research variant in a strategy package and is tested
-   under UBPS v2, the organization's backtest and promotion standard. This
-   includes plugin on/off comparison, stress windows, and doubled trading
-   costs.
-3. The candidate passes the strategy promotion gate, which pins the approved
-   release.
-4. The owner approves the release before it runs in production.
+2. The idea becomes a research variant with rules fixed in advance. It is
+   tested with stress windows and doubled trading costs.
+3. The candidate runs in shadow and then in the broker's practice account.
+4. A deterministic gate checks the pinned release, and the owner approves it
+   before it trades real money.
 
 No step can be skipped. A research recommendation, a hit-rate statistic, or a
 review score is not a substitute for any step.

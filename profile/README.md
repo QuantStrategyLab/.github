@@ -1,8 +1,8 @@
 # QuantStrategyLab
 
 QuantStrategyLab is an open-source system for one person's rule-based portfolio.
-The core rebalances monthly, and two add-ons are in development for intraday
-trading and trend following. Broker adapters handle the differences between
+The core rebalances monthly. Two smaller parts trade the Nasdaq 100 within the
+day and follow longer market trends. Broker adapters handle the differences between
 broker APIs. The system is still being tested.
 
 The [repository map](https://github.com/QuantStrategyLab/.github/blob/main/docs/architecture.md)

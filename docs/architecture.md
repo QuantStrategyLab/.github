@@ -1,8 +1,10 @@
 # QuantStrategyLab architecture
 
-QuantStrategyLab is testing a rule-based portfolio with a monthly core.
-Two add-ons are in preparation. The intraday strategy closes its positions
-each day. The trend strategy uses DBMF.
+QuantStrategyLab develops and tests one rule-based portfolio in three parts. The core
+rebalances monthly. The intraday strategy closes its positions each day. The
+trend strategy holds one trend-following fund. Each part moves on its own
+through four lanes: off, shadow (records only), paper (the broker's practice
+account) and live.
 
 The [architecture decision](adr/0001-incremental-architecture-boundaries.md)
 and [architecture conventions](architecture-conventions.md) explain how to
@@ -11,7 +13,7 @@ its own interfaces and data formats.
 
 ## Repository responsibilities
 
-The table lists 15 current repositories. Each broker platform documents
+Each broker platform documents
 which modes it supports. An adapter that works offline or in shadow mode
 does not establish live trading support.
 
@@ -19,17 +21,14 @@ does not establish live trading support.
 | --- | --- | --- |
 | Shared infrastructure | `QuantPlatformKit` (QPK) | Domain contracts, ports, runtime helpers and reusable broker and cloud adapters. |
 | Strategies | `UsEquityStrategies` | Strategy rules, catalogs, input requirements and compatibility metadata. |
-| Market data | `UsEquitySnapshotPipelines` | Data collection, snapshots, provenance and validation. |
+| Market data | `UsEquitySnapshotPipelines` | Research, shadow records, market data and validation. |
 | Broker platforms | `InteractiveBrokersPlatform`, `LongBridgePlatform`, `CharlesSchwabPlatform`, `FirstradePlatform` | Broker integration, application setup and runtime state. |
-| Configuration | `QuantRuntimeSettings` (QRS) | Runtime settings, compatibility bundles and repository policy. |
+| Configuration | `QuantRuntimeSettings` (QRS) | Runtime settings, the web console, compatibility bundles and repository policy. |
 | Broker connections | `IBKRGatewayManager`, `SchwabTokenAutoRefresher` | Gateway operation and credential renewal. |
 | Advisory research | `QuantAdvisorResearch` | Research reports and watch lists. |
 | Shadow research | `ShadowResearch` | Strategy evaluation without placing orders. |
-| Internal operations | `QuantInternalOps` (private) | Deployment wrappers, operational safeguards and runbooks. |
+| Internal operations | `QuantInternalOps` (private) | Stop and approval controls, monitoring and runbooks. |
 | Organization and site | `.github`, `quantstrategylab.github.io` | Shared documentation, templates, reusable workflows and the public site. |
-
-`HkEquityStrategies` and `HkEquitySnapshotPipelines` are being retired.
-`LongBridgePlatform` continues to provide a broker adapter.
 
 ## Three kinds of relationship
 
