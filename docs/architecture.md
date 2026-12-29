@@ -20,8 +20,8 @@ does not establish live trading support.
 | Responsibility | Repositories | Owned behavior |
 | --- | --- | --- |
 | Shared infrastructure | `QuantPlatformKit` (QPK) | Domain contracts, ports, runtime helpers and reusable broker and cloud adapters. |
-| Strategies | `UsEquityStrategies` | Strategy rules, catalogs, input requirements and compatibility metadata. |
-| Market data | `UsEquitySnapshotPipelines` | Research, shadow records, market data and validation. |
+| Strategies | `QuantStrategies` | Strategy rules, catalogs, input requirements and compatibility metadata. |
+| Market data | `QuantResearch` | Research, shadow records, market data and validation. |
 | Broker platforms | `InteractiveBrokersPlatform`, `LongBridgePlatform`, `CharlesSchwabPlatform`, `FirstradePlatform` | Broker integration, application setup and runtime state. |
 | Configuration | `QuantRuntimeSettings` (QRS) | Runtime settings, the web console, compatibility bundles and repository policy. |
 | Broker connections | `IBKRGatewayManager`, `SchwabTokenAutoRefresher` | Gateway operation and credential renewal. |
@@ -55,7 +55,7 @@ flowchart TD
 
 Each consumer declares the packages it needs. For example,
 `InteractiveBrokersPlatform` and `LongBridgePlatform` both declare
-`UsEquityStrategies`. Check the consumer's manifest and lock file for
+`QuantStrategies`. Check the consumer's manifest and lock file for
 optional dependencies and resolved versions.
 
 The shared contract boundary is narrower than the entire QPK package. Contracts

@@ -13,8 +13,8 @@ Use `PascalCase` without underscores or hyphens. See the
 - Shared libraries, settings and internal operations use the `Quant` prefix,
   as in `QuantPlatformKit`, `QuantRuntimeSettings` and `QuantInternalOps`.
 - Broker integrations use `<Broker>Platform`, as in `InteractiveBrokersPlatform`.
-- Market packages pair `<Market>Strategies` with `<Market>SnapshotPipelines`,
-  as in `UsEquityStrategies` and `UsEquitySnapshotPipelines`.
+- Strategy rules live in `QuantStrategies`, market data and research runs in
+  `QuantResearch`. Neither name carries a market.
 - Research repositories use the `Research` suffix, as in `QuantAdvisorResearch`
   and `ShadowResearch`.
 - Connection utilities keep their established names, `IBKRGatewayManager` and
