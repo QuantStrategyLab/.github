@@ -18,7 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - name: Check out the caller with full history
+      # fetch-depth 0 fetches every branch and tag. A later fetch has no credentials and fails in private repositories.
+      - name: Check out the caller with every branch and full history
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
@@ -27,17 +28,13 @@ jobs:
       - name: Check out trusted scanner and shared configuration
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: QuantStrategyLab/.github
-          # Pin the helper commit; changes to helpers require an explicit pin update.
-          ref: 0da4da68433b803cda17d3f84e29875a94a32273
+          # The helpers and rules of the same commit that the caller pinned, so one pin moves both.
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
           persist-credentials: false
           path: secret-scan-tools
       - name: Install checksum-verified Gitleaks
         run: bash secret-scan-tools/scripts/install-gitleaks.sh "$RUNNER_TEMP/shared-gitleaks"
-      - name: Fetch every branch, including logs and state
-        if: inputs.full-history
-        working-directory: source
-        run: git fetch origin '+refs/heads/*:refs/remotes/origin/*'
       - name: Scan with shared rules and redacted output
         id: scan
         shell: bash

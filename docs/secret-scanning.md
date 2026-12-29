@@ -74,7 +74,8 @@ The JSON fixture exception requires **both** the exact
 rules. Telegram-shaped fixtures are built at runtime rather than committed.
 Synthetic `gs://` fixture names are allowed by marker words (`synthetic`, `fake`,
 `mock`, ...) or, under `tests/` only, by short generic names. Other names, including
-real-looking ones in tests, still fail. Findings already present in public history
+real-looking ones in tests, still fail. The placeholder account `ibkr_U12345678` is
+allowed by its exact value. Findings already present in public history
 are accepted per commit through the `commits` list at the end of the config; a SHA is
 not an identifier. Add a SHA only after the owner accepts that exact finding. New
 commits are never covered.
@@ -132,11 +133,12 @@ jobs:
 ```
 
 The [shared workflow](../.github/workflows/gitleaks.yml) uses `fetch-depth: 0`,
-then `git fetch origin '+refs/heads/*:refs/remotes/origin/*'` and
-`gitleaks git --log-opts=--all`. This includes the full history of remote
-`logs`, `state` and other data branches, even when the default branch is clean.
-The public-repository fetch uses no persisted checkout credentials. The scan
-fails on findings. A later successful artifact upload does not clear that failure.
+which fetches every branch and tag, and `gitleaks git --log-opts=--all`. This
+includes the full history of remote `logs`, `state` and other data branches,
+even when the default branch is clean. No credentials stay in the checkout.
+The scanner and its rules come from the commit that the caller pins, so moving that
+one pin updates both.
+The scan fails on findings. A later successful artifact upload does not clear that failure.
 
 All scans use `--redact=100`. Scanner stdout and stderr are suppressed even on
 errors. A temporary redacted JSON report is reduced to file paths, rule names
