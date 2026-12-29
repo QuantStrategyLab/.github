@@ -113,7 +113,7 @@ Dependencies should be visible at this composition boundary. Moving a global
 dependency into an argument must preserve its lifecycle and side-effect order.
 
 Use the existing
-[QPK ports and repository boundaries](https://github.com/QuantStrategyLab/QuantPlatformKit/blob/main/docs/platform-repo-boundaries.md)
+[QPK ports and repository boundaries](https://github.com/QuantStrategyLab/QuantPlatformKit/blob/main/docs/ARCHITECTURE.md)
 and
 [shared strategy loader](https://github.com/QuantStrategyLab/QuantPlatformKit/blob/main/docs/adr/0004-strategy-loader-unification.md).
 The platform-neutral requirement applies to shared contracts and strategy
@@ -136,7 +136,7 @@ they express the required variation.
 ## Version and compatibility governance
 
 Use the existing
-[QRS compatibility model](https://github.com/QuantStrategyLab/QuantRuntimeSettings/blob/main/docs/qsl-org-architecture.md).
+[QRS upgrade guide](https://github.com/QuantStrategyLab/QuantRuntimeSettings/blob/main/docs/qsl-compat-upgrade.md).
 Its sources have different responsibilities:
 
 | Source | Responsibility |

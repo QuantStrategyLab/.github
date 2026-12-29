@@ -136,9 +136,9 @@ test fixtures available for comparison; do not rewrite published history.
 
 ## References
 
-- [QPK platform boundaries](https://github.com/QuantStrategyLab/QuantPlatformKit/blob/main/docs/platform-repo-boundaries.md)
+- [QPK platform boundaries](https://github.com/QuantStrategyLab/QuantPlatformKit/blob/main/docs/ARCHITECTURE.md)
 - [QPK shared loader decision](https://github.com/QuantStrategyLab/QuantPlatformKit/blob/main/docs/adr/0004-strategy-loader-unification.md)
-- [QRS compatibility model](https://github.com/QuantStrategyLab/QuantRuntimeSettings/blob/main/docs/qsl-org-architecture.md)
+- [QRS upgrade guide](https://github.com/QuantStrategyLab/QuantRuntimeSettings/blob/main/docs/qsl-compat-upgrade.md)
 - [LEAN system overview](https://www.quantconnect.com/docs/v2/lean-engine/getting-started)
 - [NautilusTrader adapter guidance](https://nautilustrader.io/docs/latest/developer_guide/adapters/)
 - [Freqtrade contributor guide](https://www.freqtrade.io/en/stable/developer/)

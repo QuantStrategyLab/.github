@@ -142,7 +142,7 @@ Consumer manifests and locks record installation requirements.
 QuantRuntimeSettings (QRS) bundles and repository policy define compatibility
 expectations. Regenerate the dependency
 matrix from those sources instead of editing its derived entries manually. See
-the [QRS governance guide](https://github.com/QuantStrategyLab/QuantRuntimeSettings/blob/main/docs/qsl-org-architecture.md)
+the [QRS upgrade guide](https://github.com/QuantStrategyLab/QuantRuntimeSettings/blob/main/docs/qsl-compat-upgrade.md)
 for existing commands and release boundaries.
 
 Keep package versions, interface versions, artifact schemas and deployment
