@@ -47,6 +47,9 @@ regexes = [
     '''^[a-zA-Z_.-]+$''',
 ]
 [[rules.allowlists]]
+description = "Placeholder broker account in tests; an account name is not a key"
+regexes = ['''^ibkr_U12345678$''']
+[[rules.allowlists]]
 description = "Allowlist for Generic API Keys"
 regexTarget = "match"
 regexes = [

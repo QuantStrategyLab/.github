@@ -171,6 +171,12 @@ class SecretScanTest(unittest.TestCase):
                 self.assertTrue(any(x["rule"] == "gcs-real-bucket" for x in summary["findings"]))
                 (self.target / name).unlink()
 
+    def test_only_the_placeholder_account_is_allowed(self):
+        self.write("a.mjs", 'const a = { account_key: "ibkr_U' + '12345678" };')
+        self.scan(0)
+        self.write("a.mjs", 'const a = { account_key: "ibkr_U' + '48201736" };')
+        self.scan(1)
+
     def test_wif_synthetic_numbers_allowed(self):
         self.write("wf.yml", "p: projects/" + "123456789012" + "/locations/global/workloadIdentityPools/x\n")
         self.scan(0)
