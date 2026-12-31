@@ -141,23 +141,18 @@ Its sources have different responsibilities:
 
 | Source | Responsibility |
 | --- | --- |
-| [Compatibility bundles](https://github.com/QuantStrategyLab/QuantRuntimeSettings/tree/main/compat/bundles) | Intended internal dependency sets. |
-| [Repository tier policy](https://github.com/QuantStrategyLab/QuantRuntimeSettings/blob/main/compat/repo-tiers.toml) | Tier and upgrade-ring policy. |
-| Consumer `qsl.toml` | Selected bundle and repository policy metadata. |
+| Consumer `qsl.toml` | Declared internal pins and repository metadata. |
 | Consumer package manifests and lock files | Declared and resolved dependencies. |
 | [Internal dependency matrix](https://github.com/QuantStrategyLab/QuantRuntimeSettings/blob/main/internal_dependency_matrix.json) | Derived snapshot of consumer dependencies. |
 
-The existing
-[qslctl implementation](https://github.com/QuantStrategyLab/QuantRuntimeSettings/blob/main/python/scripts/qslctl.py)
-provides `check`, `check-all`, `report`, `plan` and `generate-matrix` operations.
 The
 [matrix checker](https://github.com/QuantStrategyLab/QuantRuntimeSettings/blob/main/python/scripts/check_internal_dependency_matrix.py)
 checks the derived snapshot against a prepared workspace. Follow their documented
 scope instead of introducing a second policy file or parallel checker.
 
 Different consumers may intentionally use different revisions. Evaluate each
-against its selected bundle and actual imported source. Report matrix freshness,
-bundle conformance and installed-source identity separately. An incomplete
+against its declared pins and the source it actually imports. Report matrix
+freshness and installed-source identity separately. An incomplete
 workspace yields incomplete coverage. A shared-library refactor and production
 adoption of its new version are separate changes.
 

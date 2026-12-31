@@ -416,7 +416,7 @@ Before:
 - Storage location: reuse the existing shared bucket, prefix
   `gs://<real-shared-bucket>/digest-candidates/` (no new bucket).
 - 2026-10-11 the owner added 3 prefix-scoped IAM bindings.
-python3 python/scripts/qslctl.py check-all --projects-root /Users/<maintainer>/Projects
+python3 python/scripts/check_internal_dependency_matrix.py --projects-root /Users/<maintainer>/Projects
 ```
 
 After:
@@ -427,7 +427,7 @@ After:
 - The producer needs write access and the consumer read access to that prefix.
 
 ```bash
-python3 python/scripts/qslctl.py check-all --projects-root "$PROJECTS_ROOT"
+python3 python/scripts/check_internal_dependency_matrix.py --projects-root "$PROJECTS_ROOT"
 ```
 ````
 
